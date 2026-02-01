@@ -1,0 +1,45 @@
+-- CreateTable
+CREATE TABLE `Pinjam` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `memberId` INTEGER NOT NULL,
+    `pinjamDate` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `dueDate` DATETIME(3) NOT NULL,
+    `status` ENUM('DIPINJAM', 'SELESAI') NOT NULL DEFAULT 'DIPINJAM',
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `PinjamDetail` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `pinjamId` INTEGER NOT NULL,
+    `bookId` INTEGER NOT NULL,
+    `status` ENUM('DIPINJAM', 'DIKEMBALIKAN') NOT NULL DEFAULT 'DIPINJAM',
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Return` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `pinjamId` INTEGER NOT NULL,
+    `returnDate` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `note` VARCHAR(191) NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- AddForeignKey
+ALTER TABLE `Pinjam` ADD CONSTRAINT `Pinjam_memberId_fkey` FOREIGN KEY (`memberId`) REFERENCES `Member`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `PinjamDetail` ADD CONSTRAINT `PinjamDetail_pinjamId_fkey` FOREIGN KEY (`pinjamId`) REFERENCES `Pinjam`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `PinjamDetail` ADD CONSTRAINT `PinjamDetail_bookId_fkey` FOREIGN KEY (`bookId`) REFERENCES `Book`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Return` ADD CONSTRAINT `Return_pinjamId_fkey` FOREIGN KEY (`pinjamId`) REFERENCES `Pinjam`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

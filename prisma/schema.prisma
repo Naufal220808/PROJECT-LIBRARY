@@ -1,0 +1,100 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Book {
+  id     Int    @id @default(autoincrement())
+  title  String
+  author String
+  year   Int
+
+  pinjamDetails PinjamDetail[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Member {
+  id        Int    @id @default(autoincrement())
+  name      String
+  className String
+
+  pinjams Pinjam[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users     User[]
+}
+
+model Pinjam {
+  id         Int          @id @default(autoincrement())
+  memberId   Int
+  pinjamDate DateTime     @default(now())
+  dueDate    DateTime
+  status     PinjamStatus @default(DIPINJAM)
+
+  member  Member         @relation(fields: [memberId], references: [id])
+  details PinjamDetail[]
+  returns Return[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PinjamDetail {
+  id       Int              @id @default(autoincrement())
+  pinjamId Int
+  bookId   Int
+  status   PinjamItemStatus @default(DIPINJAM)
+
+  pinjam Pinjam @relation(fields: [pinjamId], references: [id])
+  book   Book   @relation(fields: [bookId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model Return {
+  id         Int      @id @default(autoincrement())
+  pinjamId   Int
+  returnDate DateTime @default(now())
+  note       String?
+
+  pinjam Pinjam @relation(fields: [pinjamId], references: [id])
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  role      UserRole
+  memberId  Int?
+  member    Member?  @relation(fields: [memberId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+enum PinjamStatus {
+  DIPINJAM
+  SELESAI
+}
+
+enum PinjamItemStatus {
+  DIPINJAM
+  DIKEMBALIKAN
+}
+
+enum UserRole {
+  ADMIN
+  PETUGAS
+  MEMBER
+}
